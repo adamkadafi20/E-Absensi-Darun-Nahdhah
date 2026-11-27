@@ -1,72 +1,169 @@
-# E-Absensi Darun Nahdhah — Frontend Preview v0.3.0
+# E-Absensi & E-Learning Darun Nahdhah — Versi Lokal (API + MySQL)
 
-Frontend React + Vite + Tailwind CSS untuk E-Absensi Darun Nahdhah. Tampilan menggunakan gaya SaaS modern dengan palet hijau tanaman (plant green). Project disiapkan agar dapat di-deploy sebagai frontend statis di Vercel.
+Aplikasi full-stack untuk pangkas data santri, absensi, tahfidz, pembinaan poin, dan E-Learning. Frontend React + Vite + Tailwind berbicara ke REST API Express + Prisma + MySQL/MariaDB XAMPP. Seluruh data operasional berasal dari database; tidak ada array dummy yang dipakai sebagai data produksi.
+
+> Status: **siap dijalankan dan diuji di Windows/XAMPP (development)**. Belum merupakan rilis produksi/online: secret, SMTP, HTTPS, backup, dan deployment tidak termasuk dalam cakupan lokal ini.
+
+## Arsitektur singkat
+
+| Lapisan | Teknologi | Alamat lokal |
+| --- | --- | --- |
+| Frontend | React 18, Vite 6, Tailwind CSS 3, SheetJS, Lucide | `http://localhost:5173` |
+| Backend | Express 4, Prisma 6, JWT cookie httpOnly, Multer, PDFKit | `http://localhost:4000` |
+| Database utama | MySQL/MariaDB XAMPP | `e_absensi_darun_nahdhah` |
+| Database uji | MySQL/MariaDB XAMPP | `e_absensi_darun_nahdhah_test` |
+| Health check | GET | `http://localhost:4000/api/health` |
+
+Vite mem-proxy `/api` ke port 4000 dengan `changeOrigin: true` dan tanpa menghapus prefix. Klien API menormalkan endpoint dengan `withApiBase()`: caller boleh menulis `/auth/login`, tetapi request yang dikirim tetap `/api/auth/login` (idempoten, tidak menjadi `/api/api/...`). URL login yang benar: <http://localhost:5173/api/auth/login>; backend langsung: <http://localhost:4000/api/auth/login>.
 
 ## Persyaratan
-- Node.js 18+ (disarankan Node.js 20 atau 22)
-- npm
-- Akun GitHub dan Vercel untuk deployment online
 
-## Menjalankan proyek secara lokal
-1. Ekstrak ZIP dan buka folder `e-absensi-darun-nahdhah` di terminal/VS Code.
-2. Jalankan `npm install`.
-3. Jalankan `npm run dev`.
-4. Buka URL lokal yang ditampilkan Vite, biasanya `http://localhost:5173`.
+- Windows dengan XAMPP (Apache tidak wajib untuk API, MySQL/MariaDB wajib aktif).
+- Node.js 18+ (disarankan 20 atau 22) dan npm.
+- phpMyAdmin atau mysql CLI untuk membuat dua database secara manual.
+- Port 3306 (MySQL), 4000 (API), dan 5173 (Vite) tidak dipakai aplikasi lain.
 
-## Build dan pratinjau produksi
-```bash
-npm run build
-npm run preview
+## Persiapan database (sekali)
+
+1. Jalankan **MySQL** melalui XAMPP Control Panel.
+2. Buat dua database melalui phpMyAdmin / mysql CLI:
+   - `e_absensi_darun_nahdhah`
+   - `e_absensi_darun_nahdhah_test`
+3. Salin `.env.example` menjadi `.env`.
+4. Isi/periksa nilai berikut di `.env`:
+   - `DATABASE_URL` → database **utama** (tidak boleh berakhir `_test`).
+   - `DATABASE_URL_TEST` → database **uji** (wajib berakhir `_test`).
+   - `JWT_SECRET` → nilai acak minimal 32 karakter.
+   - `SEED_*_PASSWORD` → kata sandi akun development.
+   - SMTP opsional. Jika kosong dan `ALLOW_DEV_RESET_TOKEN=true`, token reset dikembalikan di response API untuk keperluan development; token tidak pernah ditulis ke log.
+5. Jangan commit `.env`. Password, JWT, dan secret tidak ditampilkan oleh skrip maupun seed.
+
+## Instalasi dan seed
+
+Cara tercepat:
+
+```bat
+setup-absensi.bat
 ```
 
-Hasil build dibuat ke folder `dist/`. Folder ini dihasilkan otomatis dan tidak perlu dimasukkan ke Git.
+Skrip tersebut melakukan `npm install`, `npm run db:generate`, lalu `npm run db:setup` (migrasi aman + seed database utama). Skrip **tidak** melakukan `CREATE`, `DROP`, atau `RESET` database.
 
-## Deploy ke Vercel melalui GitHub
-1. Buat repository baru di GitHub.
-2. Upload/push seluruh isi folder project ke repository. Pastikan `package.json`, `index.html`, dan `vercel.json` berada di root repository.
-3. Login ke [Vercel](https://vercel.com/) dan pilih **Add New → Project**.
-4. Import repository GitHub yang baru dibuat.
-5. Pastikan pengaturan build berikut terdeteksi atau isi secara manual:
-   - Framework Preset: **Vite**
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
-   - Install Command: `npm install`
-6. Klik **Deploy** dan tunggu proses build selesai.
-7. Setelah berhasil, Vercel memberikan URL deployment. Setiap push baru ke branch yang terhubung akan memicu deployment baru.
+Manual:
 
-File `vercel.json` sudah mengatur output build dan rewrite ke `index.html` agar halaman SPA tidak langsung 404 ketika URL halaman di-refresh atau dibuka langsung.
+```bash
+npm install
+npm run db:generate
+npm run db:setup
+```
 
-### Jika project berada di dalam subfolder repository
-Import root folder yang berisi `package.json`, atau atur **Root Directory** di pengaturan project Vercel ke `e-absensi-darun-nahdhah` (sesuaikan dengan nama subfolder di repository). Jangan set Root Directory ke folder `src`.
+Seed idempotent dan hanya menyelaraskan hash kata sandi jika tidak cocok dengan `SEED_*_PASSWORD`. Tidak ada password acak dan tidak ada password yang dicetak ke console.
 
-## Demo interaksi v0.3.0
-- Navigasi sidebar untuk melihat modul dengan urutan Workspace: Dashboard, Data Santri, Absensi Sholat, Absensi Kegiatan, Tahfidz, Kegiatan, Riwayat Setoran.
-- Menu profil kanan atas untuk mengganti tampilan role: Super Admin, Admin Cabang, dan Santri.
-- Logout untuk membuka halaman login.
-- Data Santri: pencarian nama/NIS, filter kategori, cabang → asrama, status, tambah/edit/hapus, kolom Poin, serta Import/Export Excel.
-- Absensi Sholat dan Absensi Kegiatan: filter kategori, cabang → asrama, rentang tanggal, jenis sholat/kegiatan, status, pencarian, dan form pencatatan absensi.
-- Kegiatan: filter kategori/peserta/cabang, tambah/edit/hapus kegiatan, serta kelola kategori peserta melalui tombol (+).
-- Tahfidz dan Riwayat Setoran tetap menyediakan jadwal, penugasan, form setoran, dan filter lengkap.
-- Tombol tema pada header untuk pratinjau mode gelap.
+## Menjalankan aplikasi
 
-## Pembaruan v0.3.0 — Tema hijau, filter fungsional, Excel, Poin, kategori peserta
-- Palet plant green: Forest `#245C43`, Leaf `#4F8060`, Sage `#A9C5A0`, background `#F5F8F3`, card putih, border `#E0E9DE`.
-- Opsi "Semua Santri" dihapus; Data Santri, Absensi Sholat, Absensi Kegiatan, dan Tahfidz memakai gate Ikhwan/Akhwat dan data tidak dicampur.
-- Semua filter benar-benar menyaring data, dapat dikombinasikan dan direset; statistik mengikuti hasil filter.
-- Data Santri memiliki kolom Poin (reward − pelanggaran), NIS otomatis unik (`DN-2XXXX`) yang tidak berubah saat edit.
-- Import/Export Excel Data Santri memakai SheetJS dan diproses sepenuhnya di browser.
-- Kegiatan memiliki kategori peserta yang dapat dikelola, peserta spesifik, dan relasi ke absensi kegiatan.
-- Modul Tahfidz v0.2.3 dipertahankan.
+```bat
+start-absensi.bat
+```
 
-## Batasan saat ini
-- Seluruh data adalah dummy dan tersimpan di state browser selama sesi.
-- Belum ada API, database, autentikasi sungguhan, otorisasi server, atau pembuatan PDF nyata.
-- Import/Export Excel hanya memproses file di browser; tidak ada penyimpanan permanen.
-- Login hanya simulasi frontend. Jangan gunakan akun demo untuk data nyata.
-- Deployment Vercel hanya mempublikasikan frontend; Vercel tidak otomatis menyediakan database atau backend untuk aplikasi ini.
+Skrip membuka dua jendela terminal terpisah (API dan Vite), lalu memeriksa `/api/health`.
 
-Lihat `docs/SOT.md`, `docs/FEATURES.md`, `AGENTS.md`, dan `PROMPT_EXECUTION.md` untuk scope, aturan implementasi, dan prompt eksekusi tahap awal.
+- Frontend: <http://localhost:5173>
+- Login (frontend): <http://localhost:5173/api/auth/login>
+- Backend: <http://localhost:4000>
+- Health: <http://localhost:4000/api/health>
 
-## Catatan upgrade
-- v0.3.0 menggantikan palet coklat susu dengan plant green.
-- Submenu kategori kini hanya Ikhwan dan Akhwat; kategori dipilih melalui submenu sidebar atau gate pada halaman.
+Tutup jendela **E-Absensi API** dan **E-Absensi Web** untuk menghentikan aplikasi. Jika ingin menjalankan manual:
+
+```bash
+npm run server       # backend port 4000
+npm run dev:web      # frontend port 5173
+```
+
+Atau keduanya sekaligus dengan `npm run dev`.
+
+## Akun development
+
+Login memakai satu halaman yang sama untuk **tiga role kanonik**. Tidak ada login `SANTRI`; data santri tetap ada sebagai `Student`.
+
+| Role | Username | Kata sandi |
+| --- | --- | --- |
+| Super Admin | `superadmin` | Nilai `SEED_SUPERADMIN_PASSWORD` di `.env` |
+| Admin (Ustadz/Ustadzah) | `admin.cabang` | Nilai `SEED_ADMIN_PASSWORD` di `.env` |
+| Wali Murid | `wali.santri` | Nilai `SEED_WALI_PASSWORD` di `.env` |
+
+Akun Wali Murid hanya terhubung ke satu santri (**Biyu**, `DN-24001`). Akun login Santri lama `dn-24001` sengaja **dinonaktifkan**, bukan dihapus, dan tidak dapat login. Kata sandi sengaja tidak dicetak; ganti sebelum digunakan untuk data nyata.
+
+Untuk mengganti kata sandi akun secara lokal tanpa mencetak kata sandi:
+
+```bash
+npm run reset-password superadmin
+```
+
+Perintah lain: `npm run reset-password admin.cabang` atau `npm run reset-password wali.santri`. Password diminta interaktif dan disimpan sebagai hash bcrypt; akun lain tidak diubah.
+
+## Data awal hasil seed
+
+Berdasarkan `docs/seed-source/DAFTAR NAMA santri.txt` dan `docs/seed-source/DRAFT SISTEM POIN.txt`:
+
+- **53 santri**: Kobong A 22, Kobong B 26, Kobong C 5.
+- 1 cabang, 3 asrama, 3 role, 4 user (3 aktif, 1 akun Santri lama nonaktif).
+- 12 kegiatan, 37 pelanggaran, 111 level hukuman, 5 prestasi, 10 reward.
+- Poin awal setiap santri: 500.
+- Atribut tanpa sumber dokumen dibiarkan `null` / `Belum Ditentukan`; tidak ada santri fiktif tambahan.
+
+## Fitur yang berfungsi
+
+- Autentikasi lokal: login satu pintu, cookie httpOnly + JWT, logout, ganti password, lupa/reset password, rate limit login.
+- Dashboard role-aware untuk Super Admin, Admin (Ustadz/Ustadzah), dan Wali Murid (Dashboard Wali menampilkan data satu santri yang terhubung).
+- Modul API-backed: Data Santri, Absensi Sholat, Absensi Kegiatan, Tahfidz, Riwayat Setoran, Kegiatan, Hukuman, Reward, Asrama, Cabang, Laporan Poin, Pengguna, Audit Log, dan Pengaturan.
+- Import/Export Excel Data Santri lewat API. Import bersifat transaksional: jika satu baris gagal (misalnya NIS duplikat), seluruh baris dibatalkan.
+- Poin dan laporan: transaksi poin atomik, dedupe persetujuan, bonus pelapor setelah verifikasi, koreksi append-only, approval/review hanya Super Admin.
+- E-Learning: kelas, pendaftaran, materi, tugas, pencatatan jawaban + penilaian, kuis + pencatatan hasil, pengumuman, progres, dan unduhan berkas terproteksi. Tidak ada login Santri: Super Admin/Admin mencatat submission atas nama santri yang terdaftar; kunci jawaban tidak dikirim ke Wali Murid.
+- Progres Belajar Wali Murid: kelas anak, materi, tugas, nilai kuis, pengumuman, dan ringkasan personal. Wali Murid bersifat read-only.
+- PDF laporan dengan logo; scope cabang dan wali divalidasi di server.
+- Modul berbasis kategori santri mewajibkan pilih **Ikhwan** atau **Akhwat** terlebih dahulu; tidak ada opsi “Semua Santri” dan data tidak dicampur.
+- Empty state, pencarian/filter, feedback toast, dan tampilan responsif desktop/mobile.
+
+Halaman demo lama masih tersimpan di repository tetapi **tidak dirender**; modul operasional memakai komponen API-backed.
+
+## Pengujian
+
+Cara tercepat:
+
+```bat
+check-absensi.bat
+```
+
+Skrip memeriksa nama database (tanpa menampilkan secret), `prisma validate`, `npm run build`, `npm test` pada database `_test`, serta health backend bila sedang berjalan.
+
+Manual:
+
+```bash
+npx prisma validate
+npm run build
+npm test
+```
+
+`npm test` memakai `DATABASE_URL_TEST`, melakukan migrasi `deploy` dan seed non-destruktif ke `e_absensi_darun_nahdhah_test`. Tidak ada `DROP DATABASE`, `CREATE DATABASE`, atau reset. Database utama tidak disentuh oleh pengujian.
+
+Hasil terakhir: `npm run build` **lulus** dan `npm test` **24/24 lulus** (5 test path/klien API + 18 test integrasi + 1 smoke login lewat proxy Vite). Smoke test memakai HTTP sungguhan pada Vite, menguji `/auth/login → /api/auth/login`, body kosong `422 VALIDATION_ERROR` dengan `X-Request-Id` dari Express, login tiga role pada database uji, cookie `HttpOnly` + `SameSite=Lax`, `/api/auth/me`, sesi setelah refresh halaman, logout, dan password salah. Log backend mencatat `/api/auth/login`, `/api/auth/me`, dan `/api/auth/logout` dengan prefix utuh.
+
+Verifikasi port tetap `5173 → 4000`: `POST http://localhost:5173/api/auth/login` dengan body kosong `422` (URL lama `/auth/login` masih `404` dari Vite), `admin.cabang` dan `wali.santri` login `200`, `me` `200`, sesi tetap `200` setelah refresh, logout `200`, dan `me` tanpa cookie `401`. Akun `superadmin` pada database utama lokal mengembalikan `401 INVALID_CREDENTIALS` karena hash kata sandi lama tidak cocok dengan `SEED_SUPERADMIN_PASSWORD`; kata sandi sengaja tidak diubah sesuai instruksi, sehingga verifikasi Super Admin dilakukan pada database uji melalui smoke proxy yang sama. Build masih memberi peringatan ukuran bundle >500 kB (bukan error).
+
+Jika pesan login tampak generik, klien API kini menampilkan pesan asli dari server beserta `requestId` (tersedia pada header `X-Request-Id` dan body error). CORS development mengizinkan `localhost` dan `127.0.0.1`; production hanya `APP_ORIGIN`. Log server hanya memuat endpoint, status, durasi, `requestId`, dan jenis error — tidak pernah password, cookie, token, atau secret.
+
+## Batasan dan fitur tertunda
+
+- Aplikasi ini ditujukan untuk penggunaan lokal/development. Sebelum dipakai publik, lakukan audit keamanan produksi, ganti semua `SEED_*_PASSWORD` dan `JWT_SECRET`, aktifkan HTTPS, serta konfigurasikan SMTP sungguhan.
+- Otorisasi sudah divalidasi server untuk skenario lokal, tetapi tetap wajib diverifikasi ulang pada fase produksi sesuai kebijakan pesantren.
+- `devToken` pada lupa password hanya tersedia bila SMTP tidak dikonfigurasi dan `ALLOW_DEV_RESET_TOKEN=true`.
+- Backup otomatis, notifikasi email/push produksi, deployment backend online, dan sertifikasi/audit eksternal belum termasuk scope.
+- File upload disimpan lokal di `UPLOAD_DIR` dan dilayani melalui endpoint terproteksi; belum memakai object storage.
+- `vercel.json` peninggalan preview frontend tidak dipakai untuk menjalankan backend/MySQL.
+- `AGENTS.md`, `docs/SOT.md`, dan `docs/FEATURES.md` masih menyebut role lama (`Admin Cabang`, `Santri`). Sesuai SOT, dokumen kontrak tidak diubah tanpa persetujuan; implementasi mengikuti tiga role kanonik yang diminta (`SUPER_ADMIN`, `ADMIN`, `WALI_MURID`).
+
+## Dokumen terkait
+
+- `docs/SOT.md` — kontrak produk.
+- `docs/FEATURES.md` — daftar fitur dan preview modul.
+- `docs/IMPLEMENTATION_STATUS.md` — audit, keputusan konflik dokumen, dan status akhir implementasi.
+- `AGENTS.md` — aturan pengembangan dan palet UI.

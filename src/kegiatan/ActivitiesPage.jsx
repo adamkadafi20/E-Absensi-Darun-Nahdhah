@@ -74,7 +74,7 @@ export default function ActivitiesPage({ activities, setActivities, santri, role
 
   if (!canManage) {
     return <section className="rounded-2xl border border-[#e0e9de] bg-white shadow-soft">
-      <EmptyState title="Akses terbatas" desc="Akun Santri hanya dapat melihat ringkasan kegiatan melalui portal santri. Pengelolaan agenda dilakukan Super Admin atau Admin Cabang."/>
+      <EmptyState title="Akses terbatas" desc="Wali Murid hanya dapat melihat ringkasan kegiatan anak. Pengelolaan agenda dilakukan Super Admin atau Admin (Ustadz/Ustadzah)."/>
     </section>
   }
 

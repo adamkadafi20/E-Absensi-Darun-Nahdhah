@@ -1,0 +1,87 @@
+📋 Pelanggaran & Hukuman
+TABLE:
+NO | PELANGGARAN | HUKUMAN lv 1 | HUKUMAN lv 2 | HUKUMAN lv 3 | POIN PELANGGARAN | POIN PELAPOR
+1 | Berkata kasar | Teguran + istighfar lisan 33x | Push up 15 + istighfar lisan 33x | - | -15 | +5
+2 | Membuang sampah sembarangan | Denda 2rb/sampah | Denda 10rb/sampah | - | -15 | +5
+3 | Tidak menjalankan piket | - | Piket disektor yg ditentukan selama 3 hari | Piket disektor yg ditentukan selama 7 hari | -25 | +10
+4 | Tidak serius dan tidak antusias dalam mengikuti kegiatan (tidur, ngobrol, bercanda, dll) | Berdiri selama kegiatan berlangsung dan denda min. Rp. 2000 | Tadarus Al – Qur’an 1 juz berdiri | Dijemur di depan umum | -20 | +5
+5 | Telat mengikuti kegiatan | - | Berdiri didepan pintu masjid (kelas) selama 30 menit | Berdiri didepan pintu masjid (kelas) selama kegiatan berlangsung | -15 | +5
+6 | Tidak mengikuti kegiatan | - | Menulis ½ juz Alquran dan denda Rp. 2000 | Menulis 1 juz Alquran + Tadarus 3 Juz Alquran + Denda Rp. 10000 | -35 | +10
+7 | Telat shalat berjamaah | Denda Min. Rp.5000 | Berada di shaf pertama selama 3 hari berturut turut | - | -20 | +5
+8 | Tidak shalat berjamaah | Denda RP.5000 + piket di 1 sektor selama 1 minggu | Dijemur depan umum + piket di 1 sektor selama 1 minggu | - | -40 | +15
+9 | Tidur malam terlambat | Tadarus 1 juz Al – Qur’an berdiri | - | - | -15 | +5
+10 | Keluar Pondok Tanpa Izin (keperluan pribadi/pondok) | - | Pekerjaan sukarela (ditentukan oleh Rais ‘Aam) | Pencabutan izin keluar | -80 | +25
+11 | Mencuri | Sidang + botak | Sidang + jilid 17x | Pemanggilan orang tua | -150 | +50
+12 | Ghosob | Teguran + istighfar lisan 33x | Istighfar lisan 50x (disaksikan pemilik barang) | - | -25 | +10
+13 | Merusak/menghilangkan fasilitas pondok | - | Ganti rugi sesuai harga barang yang dirusak/dihilangkan | Ganti rugi 5x lipat dari harga barang | -50 | +15
+14 | Tidak mencuci dan merapihkan bekas makan/minum | Denda Rp. 5000 (seharga alat makan/minum) | Dijemur depan umum + Denda Rp. 5000 | - | -15 | +5
+15 | Interaksi dengan lawan jenis tanpa alasan syar'i | - | Sidang + botak | Pemanggilan orang tua | -120 | +40
+16 | Gaduh di malam hari dan waktu sholat | Teguran | Istighfar lisan 33x | - | -15 | +5
+17 | Melakukan perundungan (bullying) verbal/fisik | Sidang + botak | Sanksi social | Pemanggilan orang tua | -150 | +50
+18 | Mewarnai rambut | - | Dipangkas dibagian rambut yg diwarnai | Botak | -60 | +20
+19 | Membawa / Menggunakan barang berisi konten tidak Islami | - | - | Disita (tidak dikembalikan) | -75 | +25
+20 | Membawa HP | - | Disita (tidak dikembalikan dan jadi inventaris) | Dihancurkan | -100 | +35
+21 | Berpakaian tidak syari | Istighfar lisan + push up (20x) | Jilid 17x | - | -40 | +15
+22 | Membiarkan barang pribadi/ pakaian/panduk selama 2 hari | - | Menjadi milik orang yg memungut | Dibuang atau dibakar | -15 | +5
+23 | Bercanda di luar batas syari | Istighfar lisan + sit up (20x) | Sanksi social | - | -25 | +10
+24 | Membawa barang elektronik tanpa izin pengurus | - | - | Disita (tidak dikembalikan) | -75 | +25
+25 | Tidak merapikan bekas tidur | Denda Rp. 5000 | - | - | -10 | +5
+26 | Keluar tidak memakai sandal | Membersihkan area yang ditentukan oleh muaddib | Denda Min. Rp. 5000 | - | -10 | +5
+27 | Keluar pondok tidak pakai Peci/kopeah | Denda Min. Rp. 5000 | Pencabutan izin keluar | - | -15 | +5
+28 | Tidak meletakan barang pribadi pada tempatnya | - | - | Dibuang/dibakar/barang milik umum | -15 | +5
+29 | Tidak meletakan barang pondok pada tempatnya | Merapikan kembali barang + istighfar lisan | Piket di 1 sektor selama 1 minggu | - | -20 | +5
+30 | Merokok (didalam maupun diluar pondok) | Sidang + botak | Sidang + jilid 17x | Pemanggilan orang tua | -150 | +50
+31 | Berkelahi | - | Sidang + botak | - | -100 | +35
+32 | Menggunakan hp pondok untuk hal lain selain kontak ortu | Dijemur depan umum + Istighfar lisan | Hak penggunaan HP inventaris dicabut sementara | - | -30 | +10
+33 | Melebihi batas waktu nelpon yang ditentukan | Pengurangan durasi nelpon sesuai waktu korupsi | Hak penggunaan HP inventaris dicabut sementara | - | -15 | +5
+34 | Menyimpan buku bacaan (novel/cerpen/majalah, dll) di kobong | - | - | Disita (tidak dikembalikan) | -30 | +10
+35 | Membawa buku bacaan/kitab ke luar perpustakaan | Mengembalikan buku + Denda Min. Rp.5000 | Pencabutan izin masuk perpustakaan | - | -20 | +5
+36 | Menyimpan uang pribadi (tidak dititipkan) > Rp 20.000 | - | 50% uang ditemukan masuk kas/infaq | 100% uang ditemukan masuk kas/infaq | -30 | +10
+37 | Masuk kobong lain tanpa izin/tidur di kobong lain | Teguran + lari keliling halaman pondok 5x | Denda min. Rp. 10.000 | Denda min. Rp. 50.000 | -20 | +5
+📌 Aturan Pengamanan & Penerapan Sistem
+Poin awal masing-masing santri adalah 500 poin.
+💡 Rasionasi & Standar Penilaian Poin
+Kategori Pelanggaran:
+Pelanggaran Ringan (Kedisiplinan/Kerapian): -10 s.d. -20 poin
+Pelanggaran Sedang (Ketaatan/Ketertiban): -25 s.d. -50 poin
+Pelanggaran Berat (Aturan Utama/Fasilitas/Moral): -60 s.d. -80 poin
+Pelanggaran Sangat Berat (Keamanan/Akhlak/Syariat Kritis): -100 s.d. -150 poin
+Rasio Poin Pelapor (Bonus Reward):
+Poin pelapor diset sekitar 25% – 33% dari total poin pelanggaran yang dilaporkan.
+Alasan: Angka ini memotivasi santri untuk berani melapor (terutama pelanggaran berat/keamanan), namun mencegah iklim "tukang adu" (snitching) berlebihan pada pelanggaran kecil atau niat menjebak sesama santri hanya demi memburu poin.
+Agar sistem berjalan objektif dan tidak menimbulkan konflik internal di antara santri:
+Aturan Fitnah / Laporan Palsu:
+Jika santri melaporkan pelanggaran yang tidak terbukti / bohong / fitnah, pelapor akan dikenakan denda pemotongan poin (-50 poin).
+Klarifikasi & Validasi Pengurus (Muaddib):
+Poin pelapor baru dicairkan/ditambahkan setelah bukti/laporan dikonfirmasi kebenarannya oleh pengurus.
+Pemberian Poin Prestasi/Kebaikan Tambahan:
+Selain dari melapor, santri bisa menambah poin dari kebaikan mandiri/konsistensi/prestasi sebagaimana tercantum berikut ini :
+Konsisten setoran ziyadah 1 halaman per setoran selama 1 pekan (total 11 halaman) +75 poin
+Konsinten shalat berjamaah 5 waktu selama 1 hari tanpa telat +20 poin
+Membersihkan (menyapu/mengepel) wilayah yang kotor +10 poin, merapikan barang yang berserakan/membuang sampah yang tercecer +5 poin
+Menjaga kebersihan dan kerapihan kobong setiap waktu selama 1 pekan, masing-masing penghuni kobong mendapatkan +25 poin
+Dan lain-lain (menyusul)
+Batas Poin Minimum (Zona Merah):
+Poin Awal: 500 Poin.
+Jika poin berkurang hingga < 300 poin: Peringatan SP 1.
+Jika poin berkurang hingga < 150 poin: Peringatan SP 2 + Pemanggilan Orang Tua.
+Jika poin berkurang hingga < 100 poin: Pemindahan yang bersangkutan ke Pondok Cabang (Pabuaran)
+Jika poin 0 bahkan minus: Sidang Pleno Pengurus / Pemulangan (Skorsing/DO).
+Syarat Penukaran Reward:
+Santri bisa mengajukan penukaran reward saat poin yang bersangkutan mulai mencapai > 600 poin untuk pertama kalinya.
+Santri bisa mengajukan penukaran reward pada waktu yang ditentukan, yaitu hari ahad disetiap pekannya.
+Batas penukaran reward dalam 1 bulan hanya boleh tukar 2x dengan maksimal penukaran 300 poin.
+Reward yang tersedia untuk ditukar antara lain:
+TABLE:
+REWARD | HARGA
+Mendapat izin belanja online | 75 poin
+Mendapat izin mengakses internet via laptop selama 30 menit | 125 poin
+Mendapat durasi tambahan 10 menit saat jadwal telpon ortu | 25 poin
+Mendapat izin telpon diluar jadwal selama 10 menit | 35 poin
+Mendapat pengurangan 1 hari durasi hukuman yang sedang dijalani | 75 poin
+Mendapat pengurangan 3 hari durasi hukuman yang sedang dijalani | 150 poin
+Mendapat pengurangan 7 hari durasi hukuman yang sedang dijalani | 250 poin
+Mendapat izin keluar pondok di hari ahad selama 1 jam | 150 poin
+Mendapat izin keluar pondok di hari ahad selama 3 jam | 250 poin
+Mendapat izin keluar pondok di hari ahad selama 4 jam | 300 poin
+ | 

@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import {
   CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, ChevronRight as BreadcrumbChevron,
-  CircleAlert, FileText, Search, TrendingUp, UserRound, Users, X,
+  CircleAlert, FileText, LoaderCircle, Search, TrendingUp, UserRound, Users, X,
 } from 'lucide-react'
 
 export const formatNumber = (n) => new Intl.NumberFormat('id-ID').format(n)
@@ -55,26 +55,71 @@ export function Button({ children, variant = 'primary', onClick, icon: Icon, cla
   </button>
 }
 
-export function StatCard({ label, value, change, icon: Icon, color, note }) {
+export function StatCard({ label, value, change, icon: Icon, color = 'bg-leaf-100 text-leaf-700', note }) {
   return <div className="rounded-2xl border border-[#e0e9de] bg-white p-5 shadow-soft">
     <div className="flex items-start justify-between">
-      <div>
+      <div className="min-w-0">
         <p className="text-xs font-semibold text-stone-500">{label}</p>
         <p className="mt-3 font-display text-3xl font-extrabold tracking-tight text-leaf-900">{value}</p>
       </div>
-      <div className={`flex h-11 w-11 items-center justify-center rounded-2xl ${color}`}><Icon size={20} /></div>
+      {Icon && <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${color}`}><Icon size={20} /></div>}
     </div>
-    <div className="mt-4 flex items-center gap-2 text-[11px]">
-      <span className="inline-flex items-center gap-1 font-extrabold text-emerald-700"><TrendingUp size={12}/>{change}</span>
-      <span className="text-stone-400">{note}</span>
-    </div>
+    {(change || note) && <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
+      {change && <span className="inline-flex items-center gap-1 font-extrabold text-emerald-700"><TrendingUp size={12}/>{change}</span>}
+      {note && <span className="text-stone-400">{note}</span>}
+    </div>}
   </div>
+}
+
+// Judul halaman seragam untuk seluruh modul.
+export function PageHeader({ title, description, badge, actions, breadcrumb = 'Workspace' }) {
+  return <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="min-w-0">
+      <div className="flex items-center gap-2 text-xs text-stone-400"><span>{breadcrumb}</span><BreadcrumbChevron size={12}/><span className="font-bold text-leaf-700">{title}</span></div>
+      <h2 className="mt-2 font-display text-2xl font-extrabold text-leaf-900">{title}</h2>
+      {description && <p className="mt-1 max-w-3xl text-sm leading-6 text-stone-500">{description}</p>}
+      {badge && <div className="mt-2">{badge}</div>}
+    </div>
+    {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+  </div>
+}
+
+export function LoadingState({ label = 'Memuat data...' }) {
+  return <div className="flex flex-col items-center justify-center rounded-2xl border border-[#e0e9de] bg-white py-16 text-center shadow-soft">
+    <LoaderCircle size={26} className="animate-spin text-leaf-600"/>
+    <p className="mt-3 text-xs font-bold text-stone-500">{label}</p>
+  </div>
+}
+
+export function ErrorNotice({ message, onRetry }) {
+  if (!message) return null
+  return <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+    <span className="flex items-start gap-2"><CircleAlert size={15} className="mt-0.5 shrink-0"/>{message}</span>
+    {onRetry && <button type="button" onClick={onRetry} className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100">Coba lagi</button>}
+  </div>
+}
+
+// Dialog konfirmasi generik untuk aksi yang berdampak.
+export function ConfirmDialog({ title, description, confirmLabel = 'Lanjutkan', tone = 'danger', busy = false, onConfirm, onClose, children }) {
+  return <Modal
+    title={title}
+    subtitle={description}
+    icon={CircleAlert}
+    onClose={busy ? () => {} : onClose}
+    footer={<>
+      <Button variant="outline" onClick={onClose} disabled={busy}>Batal</Button>
+      <Button onClick={onConfirm} disabled={busy} className={tone === 'danger' ? '!bg-rose-600 hover:!bg-rose-700' : ''}>{busy ? 'Memproses...' : confirmLabel}</Button>
+    </>}
+  >
+    {children}
+  </Modal>
 }
 
 export function Avatar({ name, tone = 'leaf', size = 'md' }) {
   const colors = { leaf: 'bg-leaf-200 text-leaf-800', green: 'bg-[#e4efdf] text-[#4f8060]', blue: 'bg-sky-100 text-sky-700', rose: 'bg-rose-100 text-rose-700', gold: 'bg-amber-100 text-amber-700' }
   const sz = size === 'sm' ? 'h-8 w-8 text-[10px]' : size === 'lg' ? 'h-12 w-12 text-sm' : 'h-10 w-10 text-xs'
-  return <div className={`flex ${sz} shrink-0 items-center justify-center rounded-xl font-extrabold ${colors[tone]}`}>{name.split(' ').slice(0, 2).map(s => s[0]).join('')}</div>
+  const label = typeof name === 'string' ? name : Array.isArray(name) ? name.join(' ') : name && typeof name === 'object' ? (name.fullName || name.name || '') : ''
+  return <div className={`flex ${sz} shrink-0 items-center justify-center rounded-xl font-extrabold ${colors[tone]}`}>{String(label).split(' ').filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase()}</div>
 }
 
 export function EmptyState({ title, desc }) {
@@ -194,6 +239,7 @@ export function GenderGate({ title, description, setGenderFilter }) {
   const options = [
     { value: 'Ikhwan', label: 'Ikhwan', desc: 'Hanya menampilkan data santri putra pada seluruh tabel, statistik, dan hasil pencarian.', icon: Users },
     { value: 'Akhwat', label: 'Akhwat', desc: 'Hanya menampilkan data santri putri pada seluruh tabel, statistik, dan hasil pencarian.', icon: UserRound },
+    { value: 'Belum Ditentukan', label: 'Belum Ditentukan', desc: 'Kategori sementara untuk santri yang datanya belum memiliki jenis kelamin. Lengkapi data santri agar kategori ini tidak lagi digunakan.', icon: CircleAlert },
   ]
   return <div className="space-y-5">
     <div>
@@ -209,20 +255,20 @@ export function GenderGate({ title, description, setGenderFilter }) {
           <p className="mt-0.5 text-xs text-stone-500">Data Ikhwan dan Akhwat ditampilkan terpisah — keduanya tidak pernah tercampur dalam satu tabel.</p>
         </div>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {options.map(option => (
           <button key={option.value} type="button" onClick={() => setGenderFilter(option.value)} className="group flex items-start gap-4 rounded-2xl border border-[#e0e9de] bg-white p-5 text-left transition hover:border-leaf-400 hover:bg-leaf-50">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700 transition group-hover:bg-leaf-700 group-hover:text-white"><option.icon size={22}/></div>
             <div className="min-w-0 flex-1">
               <p className="font-display text-base font-extrabold text-leaf-900">{option.label}</p>
               <p className="mt-1 text-xs leading-5 text-stone-500">{option.desc}</p>
-              <p className="mt-2 text-[11px] font-bold text-leaf-600">Tampilkan data {option.label.toLowerCase()} →</p>
+              <p className="mt-2 text-[11px] font-bold text-leaf-600">Tampilkan data →</p>
             </div>
           </button>
         ))}
       </div>
-      <p className="mt-5 rounded-xl bg-leaf-50 px-4 py-3 text-[11px] leading-5 text-stone-500">
-        Setelah memilih, kategori dapat diganti kapan saja melalui dropdown filter pada toolbar tabel atau submenu sidebar. Super Admin tetap dapat membuka kedua kategori secara bergantian.
+      <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-700">
+        Catatan: kategori <strong>Belum Ditentukan</strong> hanya tersedia sementara karena data jenis kelamin santri hasil seed belum terisi. Lengkapi jenis kelamin pada Data Santri sebelum sistem dipakai produksi.
       </p>
     </section>
   </div>
