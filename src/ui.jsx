@@ -235,11 +235,13 @@ export function Pagination({ page, pageCount, onChange }) {
 
 // Gerbang pilihan kategori santri. Ditampilkan pada modul Ikhwan/Akhwat
 // saat pengguna belum memilih kategori — data tidak pernah tampil bercampur.
-export function GenderGate({ title, description, setGenderFilter }) {
+export function GenderGate({ title, description, setGenderFilter, allowUnknown = true }) {
   const options = [
     { value: 'Ikhwan', label: 'Ikhwan', desc: 'Hanya menampilkan data santri putra pada seluruh tabel, statistik, dan hasil pencarian.', icon: Users },
     { value: 'Akhwat', label: 'Akhwat', desc: 'Hanya menampilkan data santri putri pada seluruh tabel, statistik, dan hasil pencarian.', icon: UserRound },
-    { value: 'Belum Ditentukan', label: 'Belum Ditentukan', desc: 'Kategori sementara untuk santri yang datanya belum memiliki jenis kelamin. Lengkapi data santri agar kategori ini tidak lagi digunakan.', icon: CircleAlert },
+    ...(allowUnknown
+      ? [{ value: 'Belum Ditentukan', label: 'Belum Ditentukan', desc: 'Kategori sementara untuk santri yang datanya belum memiliki jenis kelamin. Lengkapi data santri agar kategori ini tidak lagi digunakan.', icon: CircleAlert }]
+      : []),
   ]
   return <div className="space-y-5">
     <div>
@@ -255,7 +257,7 @@ export function GenderGate({ title, description, setGenderFilter }) {
           <p className="mt-0.5 text-xs text-stone-500">Data Ikhwan dan Akhwat ditampilkan terpisah — keduanya tidak pernah tercampur dalam satu tabel.</p>
         </div>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className={`mt-6 grid gap-4 ${allowUnknown ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {options.map(option => (
           <button key={option.value} type="button" onClick={() => setGenderFilter(option.value)} className="group flex items-start gap-4 rounded-2xl border border-[#e0e9de] bg-white p-5 text-left transition hover:border-leaf-400 hover:bg-leaf-50">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700 transition group-hover:bg-leaf-700 group-hover:text-white"><option.icon size={22}/></div>
@@ -267,9 +269,9 @@ export function GenderGate({ title, description, setGenderFilter }) {
           </button>
         ))}
       </div>
-      <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-700">
+      {allowUnknown && <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-700">
         Catatan: kategori <strong>Belum Ditentukan</strong> hanya tersedia sementara karena data jenis kelamin santri hasil seed belum terisi. Lengkapi jenis kelamin pada Data Santri sebelum sistem dipakai produksi.
-      </p>
+      </p>}
     </section>
   </div>
 }

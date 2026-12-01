@@ -109,7 +109,7 @@ const SETTINGS = [
 
 const seedKey = (value) => value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
-async function upsertUser({ name, username, email, password, roleId, branchId = null, canTeach = false, portalStudentId = null }) {
+async function upsertUser({ name, displayName = name, username, email, password, roleId, branchId = null, canTeach = false, portalStudentId = null }) {
   const existing = await prisma.user.findUnique({ where: { username } })
   if (existing) {
     const matches = await bcrypt.compare(password, existing.passwordHash)
@@ -119,13 +119,13 @@ async function upsertUser({ name, username, email, password, roleId, branchId = 
     return prisma.user.update({
       where: { id: existing.id },
       data: {
-        name, email, roleId, branchId, canTeach, portalStudentId,
+        name, displayName, email, roleId, branchId, canTeach, portalStudentId,
         ...(shouldSync ? { passwordHash: await bcrypt.hash(password, 12) } : {}),
       },
     })
   }
   return prisma.user.create({
-    data: { name, username, email, passwordHash: await bcrypt.hash(password, 12), roleId, branchId, canTeach, portalStudentId },
+    data: { name, displayName, username, email, passwordHash: await bcrypt.hash(password, 12), roleId, branchId, canTeach, portalStudentId },
   })
 }
 

@@ -19,13 +19,19 @@ export const SURAH_LIST = [
 
 export const surahLabel = (number) => number ? `${number} · ${SURAH_LIST[number - 1] || '-'}` : '-'
 
+// Nilai Dzuhur adalah nilai kanonik di database; label UI memakai "Dhuhur".
 export const PRAYERS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya']
-export const ATTENDANCE_OPTIONS = [
+export const SHOLAT_OPTIONS = PRAYERS.map((value) => ({ value, label: value === 'Dzuhur' ? 'Dhuhur' : value }))
+export const SHOLAT_INPUT_STATUSES = [
   { value: 'HADIR', label: 'Hadir', tone: 'green' },
+  { value: 'TERLAMBAT', label: 'Telat', tone: 'amber' },
   { value: 'IZIN', label: 'Izin', tone: 'amber' },
   { value: 'SAKIT', label: 'Sakit', tone: 'blue' },
-  { value: 'TERLAMBAT', label: 'Terlambat', tone: 'amber' },
-  { value: 'TIDAK_HADIR', label: 'Tidak Hadir', tone: 'red' },
+  { value: 'PULANG', label: 'Pulang', tone: 'neutral' },
+]
+export const ATTENDANCE_OPTIONS = [
+  ...SHOLAT_INPUT_STATUSES,
+  { value: 'TIDAK_HADIR', label: 'Tidak Hadir (historis)', tone: 'red' },
 ]
 export const TAHFIDZ_CATEGORIES = [
   { value: 'MURAJAAH', label: "Muraja'ah" },

@@ -13,7 +13,9 @@ import metaRoutes from './routes/meta.js'
 import studentRoutes from './routes/students.js'
 import orgRoutes from './routes/org.js'
 import activityRoutes from './routes/activities.js'
-import attendanceRoutes from './routes/attendance.js'
+import calendarRoutes from './routes/calendar.js'
+import attendanceRoutes, { listAttendance } from './routes/attendance.js'
+import prayerRoutes from './routes/prayer.js'
 import tahfidzRoutes from './routes/tahfidz.js'
 import reportRoutes from './routes/reports.js'
 import rewardRoutes from './routes/rewards.js'
@@ -82,7 +84,11 @@ export const createApp = () => {
   app.use('/api/students', studentRoutes)
   app.use('/api', orgRoutes)
   app.use('/api', activityRoutes)
+  app.use('/api/calendar', calendarRoutes)
   app.use('/api/attendance', attendanceRoutes)
+  // Alias untuk filter Pengabsen; handler yang sama dengan /api/attendance.
+  app.get('/api/prayer-attendance', authenticate, asyncHandler(listAttendance))
+  app.use('/api', prayerRoutes)
   app.use('/api/tahfidz', tahfidzRoutes)
   app.use('/api/reports', reportRoutes)
   app.use('/api', rewardRoutes)

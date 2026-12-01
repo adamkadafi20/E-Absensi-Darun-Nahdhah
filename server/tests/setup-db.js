@@ -32,5 +32,9 @@ const run = (command) => {
 }
 
 run('node server/scripts/migrate.js --test')
-run('node prisma/seed.js')
-console.log(`[test] Migrasi & seed selesai pada ${databaseNameFromUrl(testUrl)}.`)
+if (process.env.SKIP_SEED === '1') {
+  console.log('[test] SKIP_SEED=1 — seed dilewati; database uji yang sudah ada dipakai apa adanya.')
+} else {
+  run('node prisma/seed.js')
+}
+console.log(`[test] Migrasi selesai pada ${databaseNameFromUrl(testUrl)}.`)

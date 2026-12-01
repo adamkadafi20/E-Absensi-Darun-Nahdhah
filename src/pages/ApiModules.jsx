@@ -2,79 +2,39 @@
 // state lokal. Semua baris dan aksi berasal dari backend; kategori Ikhwan/Akhwat
 // dipilih lebih dulu agar data tidak pernah tercampur.
 import {
-  BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, History, Users,
+  BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, History,
 } from 'lucide-react'
 import { api } from '../api/client'
 import { useApp } from '../app-context'
 import { GenderGate } from '../ui'
 import ResourcePage from './ResourcePage'
-import SantriExcelTools from './SantriExcelApi'
+import SantriDataPage from '../santri/SantriDataPage'
+import SholatAttendancePage from '../absensi/SholatAttendancePage'
 
 const GENDER_OF = { Ikhwan: 'IKHWAN', Akhwat: 'AKHWAT' }
 
-function GenderModule({ module, title, description, children }) {
+function GenderModule({ module, title, description, children, allowUnknown = true }) {
   const { genderByModule, setGender } = useApp()
-  const selected = genderByModule[module]
+  const raw = genderByModule[module]
+  // Absensi Sholat tidak mengenal "Belum Ditentukan" — pilihan lama dianggap belum memilih.
+  const selected = allowUnknown ? raw : (raw === 'Belum Ditentukan' ? null : raw)
   const setGenderFilter = (value) => setGender(module, value)
-  if (!selected) return <GenderGate title={title} description={description} setGenderFilter={setGenderFilter}/>
+  if (!selected) return <GenderGate title={title} description={description} setGenderFilter={setGenderFilter} allowUnknown={allowUnknown}/>
   const gender = GENDER_OF[selected] || null
   const unknown = selected === 'Belum Ditentukan'
   const rowFilter = (row) => unknown ? !row.genderRaw : row.genderRaw === gender
-  return children({ selected, gender, unknown, rowFilter })
+  return children({ selected, gender, unknown, rowFilter, setGenderFilter })
 }
 
 const labelOptions = (items) => (items || []).map((item) => ({ value: item.id, label: item.name }))
 
 export function ApiSantriPage() {
-  const { meta, isSuper, isAdmin, notify } = useApp()
   return <GenderModule
     module="Data Santri"
     title="Data Santri"
     description="Kelola profil, penempatan cabang/asrama, dan status santri. Pilih kategori terlebih dahulu."
   >
-    {({ rowFilter }) => <ResourcePage
-      title="Data Santri"
-      description="Data santri yang tersimpan di database. NIS dibuat otomatis oleh server bila dikosongkan."
-      icon={Users}
-      endpoint="/students"
-      query={{ all: 'true' }}
-      toolbar={<SantriExcelTools />}
-      rowFilter={rowFilter}
-      searchKeys={['name', 'nis', 'branch', 'dorm']}
-      filters={[
-        { value: 'Aktif', keys: ['status'] },
-        { value: 'Perlu perhatian', keys: ['status'] },
-        { value: 'Nonaktif', keys: ['status'] },
-      ]}
-      columns={[
-        { key: 'nis', label: 'NIS' },
-        { key: 'name', label: 'Nama Santri' },
-        { key: 'gender', label: 'Kategori' },
-        { key: 'branch', label: 'Cabang' },
-        { key: 'dorm', label: 'Asrama' },
-        { key: 'currentPoints', label: 'Poin' },
-        { key: 'status', label: 'Status', type: 'badge' },
-      ]}
-      create={{
-        endpoint: '/students',
-        fields: [
-          { key: 'fullName', label: 'Nama lengkap', required: true },
-          { key: 'nis', label: 'NIS (opsional)', placeholder: 'Dibuat otomatis bila kosong' },
-          { key: 'gender', label: 'Jenis kelamin', type: 'select', options: [{ value: 'IKHWAN', label: 'Ikhwan' }, { value: 'AKHWAT', label: 'Akhwat' }] },
-          { key: 'branchId', label: 'Cabang', type: 'select', options: labelOptions(meta?.branches) },
-          { key: 'dormitoryId', label: 'Asrama', type: 'select', options: labelOptions(meta?.dormitories) },
-          { key: 'birthDate', label: 'Tanggal lahir', type: 'date' },
-          { key: 'address', label: 'Alamat', type: 'textarea' },
-        ],
-        onSuccess: () => notify('Santri berhasil ditambahkan melalui API.'),
-      }}
-      actions={[{
-        label: 'Nonaktifkan',
-        visible: (row) => (isSuper || isAdmin) && row.statusRaw !== 'NONAKTIF',
-        call: (row) => api.del(`/students/${row.id}`),
-        onSuccess: () => notify('Santri dinonaktifkan.'),
-      }]}
-    />}
+    {({ selected, setGenderFilter }) => <SantriDataPage selected={selected} setGenderFilter={setGenderFilter}/>}
   </GenderModule>
 }
 
@@ -129,12 +89,22 @@ function AttendanceModule({ module, type, title, description, activityOptions = 
 }
 
 export function ApiSholatPage() {
-  return <AttendanceModule
+  const { isSuper } = useApp()
+  // Admin mengikuti penugasan dari backend; Wali hanya membaca data anaknya.
+  // Keduanya tidak memakai pilihan Ikhwan/Akhwat tersendiri.
+  if (!isSuper) return <SholatAttendancePage gender="IKHWAN" genderLabel="Ikhwan" onGenderChange={() => {}}/>
+  return <GenderModule
     module="Absensi Sholat"
-    type="SHOLAT"
     title="Absensi Sholat"
-    description="Catatan kehadiran sholat santri. Pilih Ikhwan atau Akhwat terlebih dahulu."
-  />
+    description="Catat kehadiran sholat santri. Pilih Ikhwan atau Akhwat terlebih dahulu."
+    allowUnknown={false}
+  >
+    {({ selected, gender, setGenderFilter }) => <SholatAttendancePage
+      gender={gender}
+      genderLabel={selected}
+      onGenderChange={setGenderFilter}
+    />}
+  </GenderModule>
 }
 
 export function ApiKegiatanAbsensiPage() {

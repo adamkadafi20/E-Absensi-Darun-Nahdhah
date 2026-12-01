@@ -16,7 +16,7 @@
     "db:seed": "node prisma/seed.js",
     "db:setup": "node server/scripts/migrate.js && node prisma/seed.js",
     "reset-password": "node server/scripts/reset-password.js",
-    "test": "node server/tests/setup-db.js && node --test --test-concurrency=1 server/tests/api-client-path.test.js server/tests/integration.test.js server/tests/frontend-proxy.test.js"
+    "test": "node server/tests/setup-db.js && node --test --test-concurrency=1 server/tests/api-client-path.test.js server/tests/integration.test.js server/tests/users-guardian.test.js server/tests/user-display-name.test.js server/tests/frontend-proxy.test.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

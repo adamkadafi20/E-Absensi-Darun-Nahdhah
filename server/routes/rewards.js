@@ -31,7 +31,7 @@ router.get('/redemptions', asyncHandler(async (req, res) => {
   const status = req.query.status
   const items = await prisma.rewardRedemption.findMany({
     where: { ...redemptionScope(req), ...(status ? { status } : {}) },
-    include: { student: true, reward: true, reviewer: { select: { name: true } } },
+    include: { student: true, reward: true, reviewer: { select: { displayName: true, name: true } } },
     orderBy: { requestedAt: 'desc' },
     take: 200,
   })

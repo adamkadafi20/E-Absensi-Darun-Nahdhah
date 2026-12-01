@@ -1,16 +1,20 @@
 import jwt from 'jsonwebtoken'
 import { env } from '../env.js'
 import { prisma } from '../db.js'
+import { displayNameOf } from './serialize.js'
 
 // Role autentikasi kanonik. Role SANTRI sudah dihapus; data Student tetap ada.
 export const ROLE_NAMES = ['SUPER_ADMIN', 'ADMIN', 'WALI_MURID']
 
 export const publicUser = (user) => ({
   id: user.id,
-  name: user.name,
+  displayName: displayNameOf(user),
+  // Alias kompatibilitas; identitas utama adalah displayName.
+  name: displayNameOf(user),
   username: user.username,
   email: user.email,
   status: user.status,
+  mustChangePassword: user.mustChangePassword ?? false,
   canTeach: user.canTeach,
   role: user.role?.name || user.role,
   roleLabel: user.role?.description || user.role,
@@ -70,6 +74,19 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
   const user = await loadUser(payload.sub)
   if (!user || user.status !== 'AKTIF' || !ROLE_NAMES.includes(user.role.name)) {
     throw new HttpError(401, 'Akun tidak aktif atau tidak ditemukan.', 'ACCOUNT_INACTIVE')
+  }
+  // Kata sandi sementara (NIS) hanya boleh dipakai untuk mengganti password.
+  // Guard ini dijalankan server, bukan sekadar menyembunyikan menu di frontend.
+  if (user.mustChangePassword) {
+    const path = String(req.originalUrl || req.url || '').split('?')[0]
+    const allowed = [
+      '/api/auth/me', '/auth/me',
+      '/api/auth/change-password', '/auth/change-password',
+      '/api/auth/logout', '/auth/logout',
+    ]
+    if (!allowed.includes(path)) {
+      throw new HttpError(403, 'Kata sandi sementara harus diganti sebelum mengakses aplikasi.', 'PASSWORD_CHANGE_REQUIRED')
+    }
   }
   req.user = user
   req.role = user.role.name

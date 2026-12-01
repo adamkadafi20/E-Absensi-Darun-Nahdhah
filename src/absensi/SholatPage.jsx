@@ -63,6 +63,7 @@ export default function SholatPage({ santri, records, setRecords, role, genderFi
       title="Absensi Sholat"
       description="Catat dan pantau kehadiran sholat berjamaah. Pilih kategori santri terlebih dahulu."
       setGenderFilter={setGenderFilter}
+      allowUnknown={false}
     />
   }
 

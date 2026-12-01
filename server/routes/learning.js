@@ -148,7 +148,7 @@ router.get('/courses', asyncHandler(async (req, res) => {
     where,
     include: {
       branch: { select: { id: true, name: true } },
-      teacher: { select: { id: true, name: true } },
+      teacher: { select: { id: true, displayName: true, name: true } },
       _count: { select: { materials: true, assignments: true, quizzes: true, enrollments: true } },
     },
     orderBy: { createdAt: 'desc' },
@@ -182,7 +182,7 @@ router.post('/courses', manageGuard, asyncHandler(async (req, res) => {
       description: body.description || null,
       status: body.status || 'AKTIF',
     },
-    include: { branch: { select: { id: true, name: true } }, teacher: { select: { id: true, name: true } } },
+    include: { branch: { select: { id: true, name: true } }, teacher: { select: { id: true, displayName: true, name: true } } },
   })
   res.status(201).json({ item: course })
 }))

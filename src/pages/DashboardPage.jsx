@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight, Award, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Clock3,
   FileText, HeartHandshake, House, Sparkles, TrendingDown, Users,
@@ -13,6 +13,7 @@ import {
   formatDateID, formatNumber, toDateKey,
 } from '../ui'
 import BrandLogo from '../components/BrandLogo'
+import AgendaCalendar from '../kegiatan/AgendaCalendar'
 
 const shortDate = (value) => formatDateID(value, { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -30,7 +31,7 @@ function Hero({ role, session, todayLabel, timeLabel }) {
         <span className="text-[10px] font-extrabold uppercase tracking-[.14em] text-emerald-100">Waktu server</span>
         <span className="text-xs font-bold tabular-nums text-white">{timeLabel} WIB</span>
       </div>
-      <h2 className="mt-5 font-display text-2xl font-extrabold leading-tight md:text-3xl">Assalamu’alaikum, {safeText(session.name)}</h2>
+      <h2 className="mt-5 font-display text-2xl font-extrabold leading-tight md:text-3xl">Assalamu’alaikum, {safeText(session.displayName || session.name)}</h2>
       <p className="mt-2 max-w-lg text-sm leading-6 text-leaf-100/80">Pantau kedisiplinan, aktivitas ibadah, dan perkembangan santri dari data yang tersimpan di sistem.</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Button onClick={() => navigate(isWali ? 'Laporan Poin' : 'Absensi Sholat')} className="!bg-white !text-leaf-800 hover:!bg-leaf-100" icon={ClipboardCheck}>{isWali ? 'Lihat Laporan' : 'Input Absensi'}</Button>
@@ -48,17 +49,14 @@ function Hero({ role, session, todayLabel, timeLabel }) {
 }
 
 function AdminDashboard({ data }) {
-  const { meta, activities, navigate } = useApp()
+  const { meta, navigate } = useApp()
   const stats = data?.stats && typeof data.stats === 'object' ? data.stats : {}
   const todayActivities = Array.isArray(data?.todayActivities) ? data.todayActivities : []
   const lowPoints = Array.isArray(data?.lowPoints) ? data.lowPoints : []
   const recentReports = Array.isArray(data?.recentReports) ? data.recentReports : []
   const recentTransactions = Array.isArray(data?.recentTransactions) ? data.recentTransactions : []
   const today = toDateKey()
-  const upcoming = useMemo(() => (activities || [])
-    .filter((item) => item.status === 'Aktif' && item.date >= today)
-    .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))
-    .slice(0, 6), [activities, today])
+  const calendarNote = `Cabang: ${formatNumber(stats.branches)} · Asrama aktif: ${formatNumber(stats.dormitories)} · Total master kegiatan: ${formatNumber(meta?.activities?.length || 0)}. Titik pada tanggal menunjukkan kegiatan terjadwal; arahkan kursor (desktop) atau ketuk tanggal (ponsel) untuk melihat detailnya.`
 
   return <div className="space-y-6">
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -103,7 +101,7 @@ function AdminDashboard({ data }) {
       </section>
     </div>
 
-    <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
+    <div className="grid gap-5 xl:grid-cols-[1fr_1.4fr]">
       <section className="rounded-2xl border border-[#e0e9de] bg-white p-5 shadow-soft">
         <div className="flex items-center justify-between gap-3"><div><h3 className="font-display text-base font-extrabold text-leaf-900">Laporan terbaru</h3><p className="mt-1 text-xs text-stone-500">Pelanggaran dan prestasi yang tercatat</p></div><Button variant="outline" onClick={() => navigate('Laporan Poin')}>Semua laporan <ArrowRight size={14}/></Button></div>
         <div className="mt-4 space-y-2.5">
@@ -116,19 +114,7 @@ function AdminDashboard({ data }) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[#e0e9de] bg-white p-5 shadow-soft">
-        <div className="flex items-center justify-between gap-3"><div><h3 className="font-display text-base font-extrabold text-leaf-900">Agenda mendatang</h3><p className="mt-1 text-xs text-stone-500">Dari master kegiatan aktif</p></div><CalendarDays size={18} className="text-leaf-500"/></div>
-        <div className="mt-4 space-y-2.5">
-          {upcoming.map((activity) => <button key={activity.id} onClick={() => navigate('Kegiatan')} className="flex w-full items-start gap-3 rounded-xl border border-stone-100 p-3 text-left transition hover:bg-leaf-50/50">
-            <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-leaf-100 text-leaf-800"><span className="text-[10px] font-bold uppercase">{formatDateID(activity.date, { month: 'short' })}</span><span className="text-xs font-extrabold">{formatDateID(activity.date, { day: 'numeric' })}</span></div>
-            <div className="min-w-0 flex-1"><p className="truncate text-xs font-extrabold text-leaf-900">{activity.title}</p><p className="mt-1 text-[10px] text-stone-400">{activity.startTime || '-'} WIB · {activity.branch} · {activity.category}</p></div>
-          </button>)}
-          {upcoming.length === 0 && <p className="rounded-xl bg-leaf-50 px-3 py-5 text-center text-[11px] text-stone-500">Belum ada agenda mendatang yang tersimpan.</p>}
-        </div>
-        <div className="mt-4 rounded-xl bg-leaf-50 p-3.5 text-[11px] leading-5 text-stone-500">
-          Cabang: {formatNumber(stats.branches)} · Asrama aktif: {formatNumber(stats.dormitories)} · Total master kegiatan: {formatNumber(meta?.activities?.length || 0)}
-        </div>
-      </section>
+      <AgendaCalendar note={calendarNote}/>
     </div>
 
     <section className="rounded-2xl border border-[#e0e9de] bg-white p-5 shadow-soft">
@@ -169,7 +155,7 @@ function WaliDashboard({ data }) {
         <Avatar name={student.name} tone="green" size="lg"/>
         <div className="min-w-0 flex-1">
           <Badge tone="green"><CheckCircle2 size={12}/> Santri Aktif</Badge>
-          <h2 className="mt-3 font-display text-2xl font-extrabold text-leaf-900">Assalamu’alaikum, {student.name}</h2>
+          <h2 className="mt-3 font-display text-2xl font-extrabold text-leaf-900">Assalamu’alaikum, {safeText(session.displayName || student.name)}</h2>
           <p className="mt-1 text-sm text-stone-600">{student.nis} · {student.dorm} · {student.branch}</p>
         </div>
         <div className="rounded-2xl border border-white/70 bg-white/70 p-4">

@@ -54,6 +54,7 @@ enum AttendanceStatus {
   SAKIT
   TERLAMBAT
   TIDAK_HADIR
+  PULANG
 }
 
 enum Severity {
@@ -191,6 +192,8 @@ model Branch {
   reports          Report[]
   learningCourses  Course[]
   announcements    LearningAnnouncement[]
+  prayerAssignments PrayerAttendanceAssignment[]
+  prayerTimes      PrayerTime?
 
   @@map("branches")
 }
@@ -219,15 +222,20 @@ model Dormitory {
 
 model User {
   id              String     @id @default(cuid())
+  // Nama tampilan boleh memuat spasi dan gelar. Kolom `name` dipertahankan
+  // sebagai alias kompatibilitas untuk data dan konsumen lama.
+  displayName     String     @map("display_name")
   name            String
   username        String     @unique
-  email           String     @unique
-  passwordHash    String     @map("password_hash")
-  roleId          String     @map("role_id")
-  branchId        String?    @map("branch_id")
-  portalStudentId String?    @unique @map("portal_student_id")
-  status          UserStatus @default(AKTIF)
-  canTeach        Boolean    @default(false) @map("can_teach")
+  // Email tidak diwajibkan untuk autentikasi; akun baru memakai username.
+  email              String?    @unique
+  passwordHash       String     @map("password_hash")
+  roleId             String     @map("role_id")
+  branchId           String?    @map("branch_id")
+  portalStudentId    String?    @unique @map("portal_student_id")
+  status             UserStatus @default(AKTIF)
+  mustChangePassword Boolean    @default(false) @map("must_change_password")
+  canTeach           Boolean    @default(false) @map("can_teach")
   lastLoginAt     DateTime?  @map("last_login_at")
   createdAt       DateTime   @default(now()) @map("created_at")
   updatedAt       DateTime   @updatedAt @map("updated_at")
@@ -256,6 +264,9 @@ model User {
   gradedSubmissions         AssignmentSubmission[] @relation("SubmissionGrader")
   createdQuizzes            Quiz[]                 @relation("QuizCreator")
   authoredAnnouncements     LearningAnnouncement[] @relation("AnnouncementAuthor")
+  prayerAssignments         PrayerAttendanceAssignment[] @relation("PrayerAssignmentUser")
+  prayerAssignmentsCreated  PrayerAttendanceAssignment[] @relation("PrayerAssignmentCreator")
+  prayerTimesUpdated        PrayerTime[]           @relation("PrayerTimeUpdater")
 
   @@index([roleId])
   @@index([branchId])
@@ -350,6 +361,7 @@ model Activity {
 
   @@unique([branchId, name, activityDate])
   @@index([branchId])
+  @@index([activityDate])
   @@map("activities")
 }
 
@@ -386,7 +398,52 @@ model Attendance {
   @@index([studentId, attendanceDate])
   @@index([attendanceType, attendanceDate])
   @@index([activityId])
+  @@index([recordedBy, attendanceDate])
   @@map("attendance")
+}
+
+// Penugasan pengabsen sholat. Role akun disimpan sebagai snapshot untuk audit,
+// tetapi otoritas tetap dibaca dari role User saat ini (bukan dari snapshot).
+model PrayerAttendanceAssignment {
+  id             String       @id @default(cuid())
+  userId         String       @map("user_id")
+  roleSnapshot   RoleName     @map("role_snapshot")
+  branchId       String       @map("branch_id")
+  genderCategory Gender       @map("gender_category")
+  assignmentDate DateTime     @map("assignment_date") @db.Date
+  status         RecordStatus @default(AKTIF)
+  createdBy      String       @map("created_by")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  user    User   @relation("PrayerAssignmentUser", fields: [userId], references: [id], onDelete: Restrict)
+  creator User   @relation("PrayerAssignmentCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  branch  Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  // Penugasan aktif tidak boleh ganda; jadwal lama tetap tersimpan saat dibatalkan.
+  @@unique([userId, assignmentDate, branchId, genderCategory, status], name: "assignment_identity")
+  @@index([assignmentDate, status])
+  @@index([branchId, assignmentDate])
+  @@map("prayer_attendance_assignments")
+}
+
+// Waktu sholat per cabang, diatur Super Admin. Tidak ada jam hardcoded.
+model PrayerTime {
+  id        String   @id @default(cuid())
+  branchId  String   @unique @map("branch_id")
+  subuh     String
+  dzuhur    String
+  ashar     String
+  maghrib   String
+  isya      String
+  updatedBy String?  @map("updated_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  branch  Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  updater User?  @relation("PrayerTimeUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@map("prayer_times")
 }
 
 model TahfidzSchedule {

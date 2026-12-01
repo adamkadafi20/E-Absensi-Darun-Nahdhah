@@ -3,6 +3,7 @@ import { prisma } from '../db.js'
 import { asyncHandler, authenticate } from '../lib/auth.js'
 import { settingsObject } from '../lib/settings.js'
 import { activityDto } from '../lib/serialize.js'
+import { SHOLAT_PRAYERS, SHOLAT_INPUT_STATUSES } from '../lib/attendance.js'
 
 const router = Router()
 router.use(authenticate)
@@ -32,8 +33,8 @@ router.get('/', asyncHandler(async (req, res) => {
     settingsObject(),
     prisma.user.findMany({
       where: { OR: [{ canTeach: true }, { role: { name: 'SUPER_ADMIN' } }], status: 'AKTIF', ...(req.role === 'SUPER_ADMIN' ? {} : { branchId: req.user.branchId || '__none__' }) },
-      select: { id: true, name: true, branch: { select: { name: true } } },
-      orderBy: { name: 'asc' },
+      select: { id: true, displayName: true, name: true, branch: { select: { name: true } } },
+      orderBy: { displayName: 'asc' },
     }),
   ])
 
@@ -60,13 +61,14 @@ router.get('/', asyncHandler(async (req, res) => {
     })),
     achievements: achievements.map((item) => ({ id: item.id, name: item.name, points: item.points, description: item.description })),
     rewards: rewards.map((item) => ({ id: item.id, name: item.name, pointCost: item.pointCost, description: item.description })),
-    teachers: teachers.map((teacher) => ({ id: teacher.id, name: teacher.name, branch: teacher.branch?.name || 'Semua Cabang' })),
+    teachers: teachers.map((teacher) => ({ id: teacher.id, name: teacher.displayName || teacher.name, displayName: teacher.displayName || teacher.name, branch: teacher.branch?.name || 'Semua Cabang' })),
     settings: publicSettings,
     options: {
       genders: ['IKHWAN', 'AKHWAT'],
       studentStatuses: ['AKTIF', 'PERLU_PERHATIAN', 'NONAKTIF'],
-      prayers: ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'],
-      attendanceStatuses: ['HADIR', 'IZIN', 'SAKIT', 'TERLAMBAT', 'TIDAK_HADIR'],
+      prayers: SHOLAT_PRAYERS,
+      attendanceStatuses: [...SHOLAT_INPUT_STATUSES, 'TIDAK_HADIR'],
+      attendanceInputStatuses: SHOLAT_INPUT_STATUSES,
       reportStatuses: ['DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'REVISION_REQUESTED'],
       reportTypes: ['PELANGGARAN', 'PRESTASI'],
       severities: ['RINGAN', 'SEDANG', 'BERAT', 'SANGAT_BERAT'],

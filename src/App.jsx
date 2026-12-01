@@ -34,7 +34,7 @@ const NAV_GROUPS = [
   { label: 'WORKSPACE', items: [
     { name: 'Dashboard', icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'ADMIN', 'WALI_MURID'] },
     { name: 'Data Santri', icon: Users, roles: ['SUPER_ADMIN', 'ADMIN'] },
-    { name: 'Absensi Sholat', icon: ClipboardCheck, roles: ['SUPER_ADMIN', 'ADMIN'] },
+    { name: 'Absensi Sholat', icon: ClipboardCheck, roles: ['SUPER_ADMIN', 'ADMIN', 'WALI_MURID'] },
     { name: 'Absensi Kegiatan', icon: CalendarCheck, roles: ['SUPER_ADMIN', 'ADMIN'] },
     { name: 'Tahfidz', icon: BookOpen, roles: ['SUPER_ADMIN', 'ADMIN', 'WALI_MURID'] },
     { name: 'Kegiatan', icon: CalendarDays, roles: ['SUPER_ADMIN', 'ADMIN'] },
@@ -270,6 +270,64 @@ function ChangePasswordModal({ onClose, onSuccess, notify }) {
   </Modal>
 }
 
+// Login pertama dengan password sementara NIS: hanya halaman ganti password
+// yang dirender. Backend juga memblokir endpoint lain selama flag ini aktif.
+function ForcePasswordChangePage({ onSuccess, notify }) {
+  const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (event) => {
+    event.preventDefault()
+    setError('')
+    if (form.newPassword.length < 8) {
+      setError('Password baru minimal 8 karakter.')
+      return
+    }
+    if (form.newPassword !== form.confirmPassword) {
+      setError('Konfirmasi kata sandi baru tidak sama.')
+      return
+    }
+    setBusy(true)
+    try {
+      const result = await api.post('/auth/change-password', {
+        currentPassword: form.currentPassword,
+        newPassword: form.newPassword,
+      })
+      notify(result.message || 'Password berhasil diganti. Silakan login kembali.')
+      onSuccess()
+    } catch (err) {
+      setError(messageOf(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <div className="flex min-h-screen items-center justify-center bg-[#f5f8f3] p-5">
+    <div className="w-full max-w-md rounded-3xl border border-[#e0e9de] bg-white p-6 shadow-soft sm:p-8">
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700"><KeyRound size={20}/></div>
+      <p className="mt-5 text-[10px] font-bold uppercase tracking-[.16em] text-leaf-500">Keamanan akun</p>
+      <h2 className="mt-2 font-display text-2xl font-extrabold text-leaf-900">Ganti Password Pertama Kali</h2>
+      <p className="mt-2 text-xs leading-6 text-stone-500">
+        Akun Wali Murid menggunakan NIS sebagai password sementara. Buat password baru minimal 8 karakter sebelum membuka dashboard.
+      </p>
+      {error && <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-[11px] font-semibold text-rose-700">{error}</div>}
+      <form onSubmit={submit} className="mt-5 space-y-4">
+        <Field label="Password sementara (NIS)" required>
+          <input required autoFocus type="password" autoComplete="current-password" value={form.currentPassword} onChange={(event) => setForm({ ...form, currentPassword: event.target.value })} className={inputClass}/>
+        </Field>
+        <Field label="Password baru (minimal 8 karakter)" required>
+          <input required minLength={8} type="password" autoComplete="new-password" value={form.newPassword} onChange={(event) => setForm({ ...form, newPassword: event.target.value })} className={inputClass}/>
+        </Field>
+        <Field label="Ulangi password baru" required>
+          <input required minLength={8} type="password" autoComplete="new-password" value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} className={inputClass}/>
+        </Field>
+        <Button type="submit" disabled={busy} className="w-full">{busy ? 'Menyimpan...' : 'Simpan Password Baru'}</Button>
+      </form>
+    </div>
+  </div>
+}
+
 export default function App() {
   const [session, setSession] = useState(null)
   const [sessionLoading, setSessionLoading] = useState(true)
@@ -450,6 +508,18 @@ export default function App() {
     <Toast toast={toast} onClose={() => setToast(null)}/>
   </>
 
+  if (session.mustChangePassword) return <>
+    <ForcePasswordChangePage
+      notify={notify}
+      onSuccess={() => {
+        setSession(null)
+        setAuthMessage('Password sementara berhasil diganti. Silakan login dengan password baru Anda.')
+        setPage('Dashboard')
+      }}
+    />
+    <Toast toast={toast} onClose={() => setToast(null)}/>
+  </>
+
   const contextValue = {
     session, user: session, role, isSuper, isAdmin, isWali, can, permissions,
     meta, students, activities, dataLoading, dataError,
@@ -486,7 +556,8 @@ export default function App() {
     }
   }
 
-  const initials = safeText(session.name, 'Pengguna').split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+  const identityName = safeText(session.displayName || session.name, 'Pengguna')
+  const initials = identityName.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()
 
   return <AppContext.Provider value={contextValue}>
     <div className="min-h-screen bg-[#f5f8f3] text-ink">
@@ -501,8 +572,8 @@ export default function App() {
           <div className={`flex w-full items-center gap-3 rounded-xl border border-leaf-200 bg-white p-3 ${collapsed ? 'justify-center' : ''}`}>
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700"><Building2 size={17}/></div>
             {!collapsed && <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-extrabold text-leaf-900">{isSuper ? 'Semua Cabang' : isAdmin ? safeText(session.branch, 'Cabang belum ditugaskan') : safeText(session.student?.fullName || session.name, 'Pengguna')}</p>
-              <p className="mt-1 truncate text-[10px] text-stone-400">{isSuper ? 'Organisasi utama' : isAdmin ? 'Cabang aktif' : 'Akses personal'}</p>
+              <p className="truncate text-[11px] font-extrabold text-leaf-900">{identityName}</p>
+              <p className="mt-1 truncate text-[10px] text-stone-400">{isSuper ? 'Super Admin · Semua Cabang' : isAdmin ? `Admin · ${safeText(session.branch, 'Cabang belum ditugaskan')}` : 'Wali Murid · Akses personal'}</p>
             </div>}
           </div>
         </div>
@@ -511,7 +582,10 @@ export default function App() {
             <p className="mb-2 px-3 text-[9px] font-extrabold tracking-[.18em] text-stone-400">{group.label}</p>
             <div className="space-y-1">
               {group.items.map(({ name, icon: Icon }) => {
+                // Absensi Sholat memakai jadwal (Admin) atau data anak (Wali), bukan pilihan kategori manual.
                 const hasGenderSubmenu = GENDER_MODULES.includes(name)
+                  && !(name === 'Absensi Sholat' && role !== 'SUPER_ADMIN')
+
                 const isExpanded = !!expandedGenderMenus[name]
                 return <div key={name}>
                   <div className={`flex w-full items-center rounded-xl transition ${page === name ? 'bg-leaf-700 text-white shadow-sm' : 'text-stone-500 hover:bg-leaf-100 hover:text-leaf-800'}`}>
@@ -525,7 +599,7 @@ export default function App() {
                     {hasGenderSubmenu && <button aria-label={`${isExpanded ? 'Tutup' : 'Buka'} pilihan ${name}`} aria-expanded={isExpanded} onClick={() => setExpandedGenderMenus((current) => ({ ...current, [name]: !current[name] }))} className={`mr-2 rounded-lg p-1.5 transition ${page === name ? 'text-leaf-100 hover:bg-white/10' : 'text-stone-400 hover:bg-white'}`}><ChevronDown size={14} className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`}/></button>}
                   </div>
                   {hasGenderSubmenu && isExpanded && <div className="ml-7 mt-1 space-y-1 border-l border-leaf-200 pl-3">
-                    {['Ikhwan', 'Akhwat', 'Belum Ditentukan'].map((option) => {
+                    {(name === 'Absensi Sholat' ? ['Ikhwan', 'Akhwat'] : ['Ikhwan', 'Akhwat', 'Belum Ditentukan']).map((option) => {
                       const selected = page === name && genderByModule[name] === option
                       return <button key={option} onClick={() => { navigate(name); setGender(name, option) }} className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[11px] font-semibold transition ${selected ? 'bg-leaf-100 text-leaf-800' : 'text-stone-500 hover:bg-leaf-50 hover:text-leaf-800'}`}>
                         <span className={`h-1.5 w-1.5 rounded-full ${selected ? 'bg-leaf-700' : 'bg-leaf-300'}`}/>{option}
@@ -582,14 +656,14 @@ export default function App() {
               <button onClick={() => { setProfileOpen(!profileOpen); setNotificationsOpen(false) }} className="flex items-center gap-2 rounded-xl border border-[#dce6d8] bg-white p-1.5 pr-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-leaf-700 text-[10px] font-extrabold text-white">{initials}</div>
                 <div className="hidden text-left sm:block">
-                  <p className="max-w-[130px] truncate text-[10px] font-extrabold text-leaf-900">{safeText(session.name, 'Pengguna')}</p>
+                  <p className="max-w-[130px] truncate text-[10px] font-extrabold text-leaf-900">{identityName}</p>
                   <p className="mt-0.5 text-[9px] text-stone-400">{safeText(roleLabel(role))}</p>
                 </div>
                 <ChevronDown size={13} className="text-stone-400"/>
               </button>
               {profileOpen && <div className="absolute right-0 top-12 z-30 w-64 rounded-2xl border border-leaf-100 bg-white p-3 shadow-xl">
                 <div className="rounded-xl bg-leaf-50 px-3 py-3">
-                  <p className="text-xs font-extrabold text-leaf-900">{safeText(session.name, 'Pengguna')}</p>
+                  <p className="text-xs font-extrabold text-leaf-900">{identityName}</p>
                   <p className="mt-1 text-[10px] text-stone-500">@{safeText(session.username, '-')}</p>
                   <p className="mt-1 text-[10px] font-semibold text-leaf-700">{safeText(roleLabel(role))}{session.branch ? ` · ${safeText(session.branch)}` : ''}</p>
                   {isWali && session.student && <p className="mt-1 text-[10px] text-stone-500">Santri: {safeText(session.student?.fullName)} ({safeText(session.student?.nis)})</p>}

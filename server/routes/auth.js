@@ -132,7 +132,7 @@ router.post('/reset-password', asyncHandler(async (req, res) => {
   }
   const passwordHash = await bcrypt.hash(body.password, 12)
   await prisma.$transaction([
-    prisma.user.update({ where: { id: record.userId }, data: { passwordHash } }),
+    prisma.user.update({ where: { id: record.userId }, data: { passwordHash, mustChangePassword: false } }),
     prisma.passwordReset.updateMany({ where: { userId: record.userId, usedAt: null }, data: { usedAt: new Date() } }),
   ])
   await auditLog(prisma, req, {
@@ -153,8 +153,14 @@ router.post('/change-password', authenticate, asyncHandler(async (req, res) => {
   const valid = await bcrypt.compare(body.currentPassword, user.passwordHash)
   if (!valid) throw new HttpError(401, 'Password saat ini salah.', 'INVALID_PASSWORD')
   if (body.currentPassword === body.newPassword) throw new HttpError(422, 'Password baru harus berbeda dari password lama.', 'VALIDATION_ERROR')
-  await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(body.newPassword, 12) } })
-  await auditLog(prisma, req, { action: 'CHANGE_PASSWORD', tableName: 'users', recordId: user.id })
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: await bcrypt.hash(body.newPassword, 12), mustChangePassword: false },
+  })
+  await auditLog(prisma, req, {
+    action: 'CHANGE_PASSWORD', tableName: 'users', recordId: user.id,
+    reason: user.mustChangePassword ? 'Kata sandi sementara diganti pada login pertama' : null,
+  })
   res.clearCookie(env.cookieName, clearCookieOptions())
   res.json({ ok: true, message: 'Password berhasil diubah. Silakan login kembali.' })
 }))
